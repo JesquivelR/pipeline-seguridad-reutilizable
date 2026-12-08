@@ -7,6 +7,9 @@ RUN npm ci --omit=dev
 # Etapa de ejecucion: usuario sin privilegios
 FROM node:26-alpine
 ENV NODE_ENV=production
+# Se actualizan los paquetes del sistema para recibir los parches de OpenSSL y
+# otras librerias de Alpine publicados despues de la imagen base.
+RUN apk upgrade --no-cache
 # La aplicacion no necesita npm ni yarn en ejecucion: se quitan para reducir
 # la superficie de ataque y evitar CVE de las dependencias que traen incluidas.
 RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx \
