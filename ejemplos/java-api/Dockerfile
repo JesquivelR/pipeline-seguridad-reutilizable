@@ -1,5 +1,5 @@
 # Etapa de compilacion
-FROM maven:3.9-eclipse-temurin-26 AS build
+FROM maven:3.9-eclipse-temurin-25 AS build
 WORKDIR /src
 COPY pom.xml .
 RUN mvn -B -q dependency:go-offline
@@ -8,6 +8,9 @@ RUN mvn -B -q package -DskipTests
 
 # Etapa de ejecucion: imagen minima y usuario sin privilegios
 FROM eclipse-temurin:25-jre-alpine
+# Se actualizan los paquetes del sistema para recibir los parches de OpenSSL y
+# otras librerias de Alpine publicados despues de la imagen base.
+RUN apk upgrade --no-cache
 RUN addgroup -S app && adduser -S -G app -u 10001 app
 WORKDIR /app
 COPY --from=build --chown=app:app /src/target/app.jar app.jar

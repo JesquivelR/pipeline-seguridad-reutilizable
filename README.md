@@ -161,6 +161,14 @@ Jenkins queda en `http://localhost:8080` (usuario `admin`) y SonarQube en `http:
 
 El modo `config` de Trivy (Terraform, Kubernetes y Dockerfile) solo está en el workflow de Actions.
 
+## Escaneo de imágenes y vulnerabilidades sin parche
+
+El workflow `cadena-suministro.yml` construye la imagen, genera el SBOM con Syft y la escanea con Trivy y con Grype. Los dos escáneres cortan en HIGH y CRITICAL, pero solo por vulnerabilidades que ya tienen versión corregida: Trivy usa `ignore-unfixed: true` y Grype usa `--only-fixed`.
+
+Se hace así porque una vulnerabilidad sin parche no se puede arreglar actualizando nada, y un CI que falla por algo que nadie puede corregir se termina ignorando. Cuando el proveedor publica la corrección, el hallazgo aparece y el job falla hasta que se actualiza la imagen base o el paquete. Por eso las etapas finales de los Dockerfiles de ejemplo ejecutan `apk upgrade --no-cache`: reciben los parches del sistema aunque la etiqueta de la imagen base no haya cambiado.
+
+El costo de esta decisión es que una vulnerabilidad sin parche no bloquea el pipeline. Para verla igualmente, ejecuta Trivy en local sin `--ignore-unfixed` y revisa la lista.
+
 ## Verificar la firma de una imagen
 
 El workflow `firma-imagen.yml` firma el digest de la imagen sin llaves: Cosign pide a Sigstore un certificado efímero atado a la identidad OIDC del workflow que corre. Quien consume la imagen comprueba esa identidad, no una llave compartida.
